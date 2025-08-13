@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SQL & Web Dev Mini Quiz — Modules 1–8</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121933;
+      --ink: #e9edf6;
+      --muted: #a9b3d0;
+      --accent: #7aa2ff;
+      --accent-2: #52d6b8;
+      --danger: #ff7b7b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, #0f1730 0%, var(--bg) 60%),
+                  radial-gradient(1400px 900px at 120% -20%, #0d2b3a 0%, var(--bg) 50%);
+      color: var(--ink);
+    }
+    .wrap { max-width: 980px; margin: 48px auto; padding: 0 20px; }
+    header {
+      display: grid; gap: 8px; margin-bottom: 20px;
+    }
+    header h1 { margin: 0; font-size: clamp(1.6rem, 2.5vw, 2.2rem); letter-spacing: .2px; }
+    header p { margin: 0; color: var(--muted); }
+    .card {
+      background: linear-gradient(180deg, #141d3b 0%, var(--card) 100%);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .toolbar { display:flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .btn {
+      appearance: none; border: 0; padding: 12px 16px; border-radius: 12px; cursor: pointer; font-weight: 600;
+      color: #0a0f1f; background: var(--accent); box-shadow: 0 6px 18px rgba(122,162,255,.4);
+      transition: transform .06s ease, filter .2s ease;
+    }
+    .btn.secondary { background: var(--accent-2); box-shadow: 0 6px 18px rgba(82,214,184,.35); }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.15); box-shadow: none; }
+    .btn:active { transform: translateY(1px); }
+    .grid { display: grid; gap: 16px; }
+    .q { background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 16px; }
+    .q h3 { margin: 0 0 8px; font-size: 1rem; }
+    .options { display: grid; gap: 8px; margin-top: 8px; }
+    label.option { display:flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); cursor: pointer; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+      background: rgba(10,16,36,.6); color: var(--ink);
+    }
+    .muted { color: var(--muted); font-size: .95rem; }
+    .tag { display:inline-block; padding: 4px 8px; border-radius: 999px; font-size: .75rem; letter-spacing: .2px; background: rgba(255,255,255,.06); color: var(--muted); }
+    .result { margin-top: 10px; font-weight: 700; }
+    .correct { color: #7ef0ca; }
+    .wrong { color: var(--danger); }
+    .answersheet { white-space: pre-wrap; }
+    .footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
+    details { background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; }
+    summary { cursor: pointer; font-weight: 700; }
+    .scorebar { height: 10px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+    .scorebar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width .5s ease; }
+    .two-col { display:grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 860px) { .two-col { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>SQL & Web Dev Mini Quiz — Modules 1–8</h1>
+      <p class="muted">Covers SQL fundamentals, MySQL connections, CRUD, DCL, JOINs, Node.js/Express, and MongoDB. Answer all sections, then click <strong>Grade Quiz</strong>.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="tag">Single‑file site</div>
+      <div>
+        <button class="btn" id="gradeBtn">Grade Quiz</button>
+        <button class="btn secondary" id="resetBtn" title="Clear all your answers">Reset</button>
+        <button class="btn ghost" id="printBtn" title="Save/print as PDF">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <section class="card grid">
+      <h2>Part 1 — Multiple Choice</h2>
+      <div class="grid" id="mcq"></div>
+    </section>
+
+    <section class="card grid">
+      <h2>Part 2 — Fill in the Blank</h2>
+      <div class="grid" id="fib"></div>
+      <p class="muted">Tip: answers aren’t case‑sensitive. Examples: <em>primary key</em>, <em>unique</em>, <em>alter</em>.</p>
+    </section>
+
+    <section class="card grid two-col">
+      <div>
+        <h2>Part 3 — True or False</h2>
+        <div class="grid" id="tf"></div>
+      </div>
+      <div>
+        <h2>Part 4 — Short Answer</h2>
+        <div class="grid" id="sa"></div>
+        <p class="muted">Your phrasing can vary — we’ll match on key terms (e.g., <em>PUT</em>/<em>PATCH</em> for updates).</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Results</h2>
+      <div class="scorebar" aria-label="Score bar"><div id="scoreFill"></div></div>
+      <p class="result" id="resultText">Answer the quiz and click Grade to see your score.</p>
+
+      <details id="showAnswers">
+        <summary>Show Answer Key</summary>
+        <div class="answersheet" id="answerKey"></div>
+      </details>
+
+      <details>
+        <summary>Review Tips</summary>
+        <ul>
+          <li><strong>DDL</strong> shapes tables (CREATE/ALTER/DROP/TRUNCATE); <strong>DML</strong> changes rows; <strong>DQL</strong> reads; <strong>DCL</strong> controls permissions.</li>
+          <li><strong>LEFT JOIN</strong> keeps all left rows; <strong>RIGHT JOIN</strong> keeps all right rows; <strong>INNER JOIN</strong> only matches; <strong>FULL</strong> keeps all (where supported).</li>
+          <li>PHP legacy <code>mysql_*</code> vs. <code>mysqli_*</code> — know that <code>mysqli_connect()</code> exists and <code>mysql_close()</code> closes a legacy connection.</li>
+          <li>MongoDB core ops: <code>insertOne</code>, <code>find</code>, <code>updateOne</code>, <code>deleteOne</code>.</li>
+          <li>Express CRUD verbs: GET, POST, <strong>PUT/PATCH</strong>, DELETE.</li>
+        </ul>
+      </details>
+
+      <p class="footer">Made for quick self‑testing. You can print/save this page as PDF for offline review.</p>
+    </section>
+  </div>
+
+  <script>
+    // === Quiz Data ===
+    const mcqData = [
+      {
+        id: 'mc1',
+        q: 'Which SQL category is used to create, modify, or delete database structures but not the data inside them?',
+        options: ['DML', 'DQL', 'DDL', 'DCL'],
+        answer: 2
+      },
+      {
+        id: 'mc2',
+        q: 'Which SQL command removes both a table\'s definition and all its data?',
+        options: ['TRUNCATE', 'DROP', 'DELETE', 'ALTER'],
+        answer: 1
+      },
+      {
+        id: 'mc3',
+        q: 'In SQL, the JOIN keyword is used to combine data from:',
+        options: ['One table only', 'Two or more tables', 'Exactly two tables', 'Any number of unrelated tables'],
+        answer: 1
+      },
+      {
+        id: 'mc4',
+        q: 'Which JOIN returns all rows from the left table and matching rows from the right table?',
+        options: ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL JOIN'],
+        answer: 1
+      },
+      {
+        id: 'mc5',
+        q: 'In PHP, which function is used to close a MySQL database connection?',
+        options: ['mysqli_end()', 'mysql_close()', 'db_disconnect()', 'mysqli_close_connection()'],
+        answer: 1
+      }
+    ];
+
+    const fibData = [
+      { id: 'fi1', q: 'It uniquely identifies each row in a database table:', answers: ['primary key', 'pk'] },
+      { id: 'fi2', q: 'The SQL constraint that ensures all values in a column are different:', answers: ['unique', 'unique constraint'] },
+      { id: 'fi3', q: 'An SQL command used to add, delete, or modify columns in an existing table:', answers: ['alter'] },
+      { id: 'fi4', q: 'The parameter in mysql_connect() that specifies additional client options:', answers: ['client_flag', 'client flag'] },
+      { id: 'fi5', q: 'The FULL OUTER JOIN keyword returns all rows from ____ tables:', answers: ['both'] }
+    ];
+
+    const tfData = [
+      { id: 'tf1', q: 'TRUNCATE deletes a table completely, including its definition.', answer: false },
+      { id: 'tf2', q: 'mysqli_connect() is a PHP function that can be used to connect to a MySQL database.', answer: true },
+      { id: 'tf3', q: 'INNER JOIN returns only the rows where there\'s a match in both tables.', answer: true },
+      { id: 'tf4', q: 'GRANT is used to remove user permissions in SQL.', answer: false },
+      { id: 'tf5', q: 'MongoDB stores data in collections and documents.', answer: true }
+    ];
+
+    const saData = [
+      {
+        id: 'sa1',
+        q: 'Write the SQL command to insert a record into a students table with id = 1 and name = \"John\".',
+        rubric: 'INSERT INTO students (id, name) VALUES (1, \u0027John\u0027);',
+        keywords: ['insert into students', '(id, name)', 'values (1', 'john']
+      },
+      {
+        id: 'sa2',
+        q: 'What does DQL stand for, and what is its primary purpose?',
+        rubric: 'Data Query Language — used to retrieve data (SELECT).',
+        keywords: ['data query language', 'retrieve', 'select']
+      },
+      {
+        id: 'sa3',
+        q: 'In Node.js with Express, which HTTP method is typically used for updating data?',
+        rubric: 'PUT (or PATCH) is used to update data.',
+        keywords: ['put', 'patch']
+      },
+      {
+        id: 'sa4',
+        q: 'In MongoDB, which method would you use to delete a single document from a collection?',
+        rubric: 'deleteOne()',
+        keywords: ['deleteone']
+      },
+      {
+        id: 'sa5',
+        q: 'Give one example of a DCL command in SQL.',
+        rubric: 'GRANT or REVOKE.',
+        keywords: ['grant', 'revoke']
+      }
+    ];
+
+    // === Render Helpers ===
+    const $mcq = document.getElementById('mcq');
+    const $fib = document.getElementById('fib');
+    const $tf = document.getElementById('tf');
+    const $sa = document.getElementById('sa');
+
+    function makeId(prefix, idx){ return `${prefix}-${idx}`; }
+
+    function renderMCQ(){
+      $mcq.innerHTML = '';
+      mcqData.forEach((item, i) => {
+        const qid = makeId(item.id, i);
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.innerHTML = `
+          <h3>${i+1}. ${item.q}</h3>
+          <div class="options">
+            ${item.options.map((opt, j) => `
+              <label class="option">
+                <input type="radio" name="${qid}" value="${j}"> <span>${String.fromCharCode(97+j)}) ${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="muted" id="${qid}-feedback"></div>
+        `;
+        $mcq.appendChild(div);
+      });
+    }
+
+    function renderFIB(){
+      $fib.innerHTML = '';
+      fibData.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.innerHTML = `
+          <h3>${i+6}. ${item.q}</h3>
+          <input type="text" id="${item.id}" placeholder="Type your answer" autocomplete="off" />
+          <div class="muted" id="${item.id}-feedback"></div>
+        `;
+        $fib.appendChild(div);
+      });
+    }
+
+    function renderTF(){
+      $tf.innerHTML = '';
+      tfData.forEach((item, i) => {
+        const qid = makeId(item.id, i);
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.innerHTML = `
+          <h3>${i+11}. ${item.q}</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="${qid}" value="true"> <span>True</span></label>
+            <label class="option"><input type="radio" name="${qid}" value="false"> <span>False</span></label>
+          </div>
+          <div class="muted" id="${qid}-feedback"></div>
+        `;
+        $tf.appendChild(div);
+      });
+    }
+
+    function renderSA(){
+      $sa.innerHTML = '';
+      saData.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.innerHTML = `
+          <h3>${i+16}. ${item.q}</h3>
+          <textarea id="${item.id}" rows="3" placeholder="Type your answer"></textarea>
+          <div class="muted" id="${item.id}-feedback"></div>
+        `;
+        $sa.appendChild(div);
+      });
+    }
+
+    renderMCQ();
+    renderFIB();
+    renderTF();
+    renderSA();
+
+    // === Grading ===
+    function norm(x){ return (x || '').toString().trim().toLowerCase().replace(/\s+/g, ' '); }
+
+    function grade(){
+      let correct = 0; let total = 0; let feedbackBlocks = [];
+
+      // MCQ
+      mcqData.forEach((item, i) => {
+        total++;
+        const qid = makeId(item.id, i);
+        const chosen = document.querySelector(`input[name='${qid}']:checked`);
+        const fb = document.getElementById(`${qid}-feedback`);
+        feedbackBlocks.push(fb);
+        if(chosen && Number(chosen.value) === item.answer){
+          correct++; fb.innerHTML = '<span class="correct">Correct ✓</span>';
+        } else {
+          const ans = String.fromCharCode(97 + item.answer);
+          fb.innerHTML = `<span class="wrong">Wrong ✗</span> <span class="muted">(Answer: ${ans})</span>`;
+        }
+      });
+
+      // FIB
+      fibData.forEach((item) => {
+        total++;
+        const input = document.getElementById(item.id);
+        const fb = document.getElementById(`${item.id}-feedback`);
+        feedbackBlocks.push(fb);
+        const val = norm(input.value);
+        const ok = item.answers.map(norm).some(a => val === a);
+        if(ok){ correct++; fb.innerHTML = '<span class="correct">Correct ✓</span>'; }
+        else { fb.innerHTML = `<span class="wrong">Wrong ✗</span> <span class="muted">(Acceptable: ${item.answers.join(' / ')})</span>`; }
+      });
+
+      // True/False
+      tfData.forEach((item, i) => {
+        total++;
+        const qid = makeId(item.id, i);
+        const chosen = document.querySelector(`input[name='${qid}']:checked`);
+        const fb = document.getElementById(`${qid}-feedback`);
+        feedbackBlocks.push(fb);
+        const val = chosen ? chosen.value === 'true' : null;
+        if(val === item.answer){ correct++; fb.innerHTML = '<span class="correct">Correct ✓</span>'; }
+        else { fb.innerHTML = `<span class="wrong">Wrong ✗</span> <span class="muted">(Answer: ${item.answer ? 'True' : 'False'})</span>`; }
+      });
+
+      // Short Answer (keyword match)
+      saData.forEach((item) => {
+        total++;
+        const input = document.getElementById(item.id);
+        const fb = document.getElementById(`${item.id}-feedback`);
+        feedbackBlocks.push(fb);
+        const val = norm(input.value);
+        const ok = item.keywords.every(k => val.includes(k));
+        if(ok){ correct++; fb.innerHTML = '<span class="correct">Looks good ✓</span> <span class="muted">(Matches key points)</span>'; }
+        else { fb.innerHTML = `<span class="wrong">Needs review ✗</span> <span class="muted">Expected: ${item.rubric}</span>`; }
+      });
+
+      const scorePct = Math.round((correct/total)*100);
+      document.getElementById('resultText').textContent = `Score: ${correct} / ${total} (${scorePct}%)`;
+      document.getElementById('scoreFill').style.width = scorePct + '%';
+
+      // Build answer key
+      const key = [];
+      mcqData.forEach((item, i) => key.push(`${i+1}. ${String.fromCharCode(65+item.answer)} ${item.options[item.answer]}`));
+      fibData.forEach((item, i) => key.push(`${i+6}. ${item.answers.join(' / ')}`));
+      tfData.forEach((item, i) => key.push(`${i+11}. ${item.answer ? 'True' : 'False'}`));
+      saData.forEach((item, i) => key.push(`${i+16}. ${item.rubric}`));
+      document.getElementById('answerKey').textContent = key.join('\n');
+
+      // Focus first feedback for quick scan
+      if(feedbackBlocks[0]) feedbackBlocks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // === Actions ===
+    document.getElementById('gradeBtn').addEventListener('click', grade);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.querySelectorAll('input[type=radio]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type=text], textarea').forEach(el => el.value = '');
+      document.querySelectorAll('[id$="-feedback"]').forEach(el => el.textContent = '');
+      document.getElementById('resultText').textContent = 'Answer the quiz and click Grade to see your score.';
+      document.getElementById('scoreFill').style.width = '0%';
+      document.getElementById('answerKey').textContent = '';
+      document.getElementById('showAnswers').open = false;
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>
